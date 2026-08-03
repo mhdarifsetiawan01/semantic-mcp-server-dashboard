@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import { Navbar } from "./components/Navbar";
 import { AuthForm } from "./components/AuthForm";
 import { ApiKeyManager } from "./components/ApiKeyManager";
+import { IntegrationGuide } from "./components/IntegrationGuide";
 import { McpTester } from "./components/McpTester";
 
 function DashboardContent() {
@@ -24,6 +25,7 @@ function DashboardContent() {
   return (
     <div>
       <ApiKeyManager onSelectKeyForTester={(key) => setSelectedApiKey(key)} />
+      <IntegrationGuide selectedApiKey={selectedApiKey} />
       <McpTester selectedApiKey={selectedApiKey} />
     </div>
   );
