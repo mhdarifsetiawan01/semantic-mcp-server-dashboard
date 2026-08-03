@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { BookOpen, Copy, Check, Terminal, Cpu, MessageSquare, Code2 } from "lucide-react";
+import { BookOpen, Copy, Check, Terminal, Cpu, MessageSquare, Code2, ListOrdered } from "lucide-react";
 
 export function IntegrationGuide({ selectedApiKey }) {
   const [activeTab, setActiveTab] = useState("antigravity");
@@ -14,11 +14,19 @@ export function IntegrationGuide({ selectedApiKey }) {
     setTimeout(() => setCopiedIndex(null), 2000);
   };
 
-  const snippets = {
+  const guides = {
     antigravity: {
       title: "Antigravity IDE & Cursor",
       icon: Cpu,
-      description: "Tambahkan konfigurasi berikut ke file `.cursor/mcp.json` atau settings MCP di IDE:",
+      steps: [
+        "Buka Antigravity IDE atau Cursor di komputer Anda.",
+        "Buka Settings -> pilih tab 'MCP' atau 'MCP Servers' di panel navigasi.",
+        "Klik tombol '+ Add New MCP Server'.",
+        "Isi Server Name dengan 'wuzzpay-docs' dan Type pilih 'SSE' atau 'HTTP'.",
+        "Isi Server URL dengan: https://mcp-dummy-server.fly.dev/mcp",
+        "Tambahkan Custom Header: Name = 'x-api-key', Value = API Key Anda di atas.",
+        "Atau sebagai alternatif cepat, buka/buat file '.cursor/mcp.json' di project folder Anda dan tempel kode berikut:"
+      ],
       code: `{
   "mcpServers": {
     "wuzzpay-docs": {
@@ -33,7 +41,16 @@ export function IntegrationGuide({ selectedApiKey }) {
     claude: {
       title: "Claude Desktop & Claude Code",
       icon: Terminal,
-      description: "Tambahkan ke file `claude_desktop_config.json` (lokasi: `~/.config/Claude/claude_desktop_config.json`):",
+      steps: [
+        "Buka aplikasi Claude Desktop di komputer Anda.",
+        "Buka menu Settings -> pilih tab 'Developer'.",
+        "Klik 'Edit Config' untuk membuka file 'claude_desktop_config.json'. Lokasi file:",
+        "  • Windows: %APPDATA%\\Claude\\claude_desktop_config.json",
+        "  • Mac: ~/Library/Application Support/Claude/claude_desktop_config.json",
+        "  • Linux: ~/.config/Claude/claude_desktop_config.json",
+        "Tempelkan konfigurasi JSON berikut ke dalam file tersebut dan simpan:",
+        "Restart aplikasi Claude Desktop. Ikon palu (tools 🔨) akan otomatis muncul di sudut kanan bawah chat."
+      ],
       code: `{
   "mcpServers": {
     "wuzzpay-docs": {
@@ -51,18 +68,26 @@ export function IntegrationGuide({ selectedApiKey }) {
 }`,
     },
     chatgpt: {
-      title: "ChatGPT Custom GPTs / HTTP Actions",
+      title: "ChatGPT Custom GPTs / Actions",
       icon: MessageSquare,
-      description: "Gunakan konfigurasi HTTP Action pada Custom GPTs atau Plugin ChatGPT:",
+      steps: [
+        "Buka https://chatgpt.com dan pastikan Anda login dengan akun Plus/Team/Enterprise.",
+        "Klik menu 'Explore GPTs' di bilah kiri, lalu klik tombol '+ Create' di pojok kanan atas.",
+        "Pilih tab 'Configure', beri Nama & Deskripsi GPT (misal: 'WuzzPay AI Assistant').",
+        "Scroll ke bagian paling bawah dan klik tombol 'Create New Action'.",
+        "Di bagian Authentication, pilih Authentication Type = 'API Key' -> Auth Type = 'Custom' -> Header Name = 'x-api-key' -> Masukkan API Key Anda.",
+        "Di bagian Schema, Anda dapat memanggil endpoint HTTP POST ke: https://mcp-dummy-server.fly.dev/mcp",
+        "Format payload JSON-RPC yang dikirimkan oleh Action adalah sebagai berikut:"
+      ],
       code: `Base URL: https://mcp-dummy-server.fly.dev
 Endpoint: POST /mcp
 
 Header Wajib:
-- Content-Type: application/json
-- Accept: application/json, text/event-stream
-- x-api-key: ${apiKeyPlaceholder}
+  Content-Type: application/json
+  Accept: application/json, text/event-stream
+  x-api-key: ${apiKeyPlaceholder}
 
-JSON-RPC Request Body (Contoh List Dokumentasi):
+Contoh JSON-RPC Body Request:
 {
   "jsonrpc": "2.0",
   "id": 1,
@@ -74,9 +99,14 @@ JSON-RPC Request Body (Contoh List Dokumentasi):
 }`,
     },
     curl: {
-      title: "cURL & Custom Script (Node.js / Python)",
+      title: "cURL & Custom Terminal Request",
       icon: Code2,
-      description: "Contoh request HTTP cURL dari terminal atau backend internal Anda:",
+      steps: [
+        "Buka aplikasi Terminal (Linux/Mac) atau Command Prompt / PowerShell (Windows).",
+        "Copy perintah cURL di bawah ini (API Key Anda akan otomatis terisi).",
+        "Paste perintah tersebut ke dalam Terminal lalu tekan Enter.",
+        "Server akan merespon dengan payload data JSON-RPC terstruktur."
+      ],
       code: `curl -X POST ${mcpEndpointUrl} \\
   -H "Content-Type: application/json" \\
   -H "Accept: application/json, text/event-stream" \\
@@ -93,19 +123,21 @@ JSON-RPC Request Body (Contoh List Dokumentasi):
     },
   };
 
+  const currentGuide = guides[activeTab];
+
   return (
     <div className="card">
       <div className="card-header">
         <div className="card-title">
           <BookOpen size={18} style={{ color: "var(--accent-blue)" }} />
-          Panduan Integrasi AI (Integration Guide)
+          Panduan Langkah demi Langkah (Step-by-Step AI Integration)
         </div>
         <span style={{ fontSize: "11px", color: "var(--text-subtle)" }}>
-          Gunakan API Key Anda di berbagai platform AI Client
+          Integrasikan API Key ke AI Client favorit Anda
         </span>
       </div>
 
-      {/* Tabs */}
+      {/* Tabs Navigation */}
       <div style={{
         display: "flex",
         gap: "8px",
@@ -114,8 +146,8 @@ JSON-RPC Request Body (Contoh List Dokumentasi):
         borderBottom: "1px solid var(--border-color)",
         paddingBottom: "8px"
       }}>
-        {Object.keys(snippets).map((key) => {
-          const item = snippets[key];
+        {Object.keys(guides).map((key) => {
+          const item = guides[key];
           const IconComp = item.icon;
           const isActive = activeTab === key;
           return (
@@ -143,16 +175,42 @@ JSON-RPC Request Body (Contoh List Dokumentasi):
         })}
       </div>
 
-      {/* Active Tab Content */}
-      {snippets[activeTab] && (
+      {/* Active Step-by-Step Content */}
+      {currentGuide && (
         <div>
-          <p style={{ fontSize: "12.5px", color: "var(--text-muted)", marginBottom: "10px" }}>
-            {snippets[activeTab].description}
-          </p>
+          <div style={{
+            fontSize: "13px",
+            fontWeight: "600",
+            color: "var(--text-main)",
+            marginBottom: "10px",
+            display: "flex",
+            alignItems: "center",
+            gap: "6px"
+          }}>
+            <ListOrdered size={16} style={{ color: "var(--accent-blue)" }} />
+            Langkah-Langkah Integrasi untuk {currentGuide.title}:
+          </div>
 
+          <ol style={{
+            paddingLeft: "20px",
+            fontSize: "12.5px",
+            color: "var(--text-muted)",
+            marginBottom: "14px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px"
+          }}>
+            {currentGuide.steps.map((step, idx) => (
+              <li key={idx} style={{ lineHeight: "1.5" }}>
+                {step}
+              </li>
+            ))}
+          </ol>
+
+          {/* Code Snippet Box */}
           <div style={{ position: "relative" }}>
             <button
-              onClick={() => handleCopy(snippets[activeTab].code, activeTab)}
+              onClick={() => handleCopy(currentGuide.code, activeTab)}
               className="btn btn-secondary"
               style={{
                 position: "absolute",
@@ -179,7 +237,7 @@ JSON-RPC Request Body (Contoh List Dokumentasi):
               whiteSpace: "pre-wrap",
               wordBreak: "break-all"
             }}>
-              {snippets[activeTab].code}
+              {currentGuide.code}
             </pre>
           </div>
         </div>
